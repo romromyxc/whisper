@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Galaxy Stardust Dots -->
+    <path android:fillColor="#E8B98A" android:fillAlpha="0.85" android:pathData="M34,34 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0" />
+    <path android:fillColor="#F5D3A8" android:fillAlpha="0.7" android:pathData="M74,36 m-1.1,0 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0" />
+    <path android:fillColor="#E8B98A" android:fillAlpha="0.8" android:pathData="M31,66 m-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#F5D3A8" android:fillAlpha="0.9" android:pathData="M75,68 m-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" />
+    <path android:fillColor="#E8B98A" android:fillAlpha="0.6" android:pathData="M54,26 m-1.0,0 a1.0,1.0 0 1,0 2.0,0 a1.0,1.0 0 1,0 -2.0,0" />
+
+    <!-- Soft Orbital Ring -->
+    <path
+        android:pathData="M29,59 C32,74 52,81 69,73 C81,67 83,50 75,39"
+        android:strokeColor="#D99B66"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round" />
+
+    <!-- Soft Outer Halo behind Star -->
+    <path
+        android:fillColor="#F7CFA0"
+        android:fillAlpha="0.16"
+        android:pathData="M54,32 m-18,0 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0" />
+
+    <!-- Warm Glowing Rounded Star with Flowing Whisper Tail -->
+    <path
+        android:pathData="M54,35 L59.2,45.8 L71,47.5 L62.4,55.8 L64.5,67.5 L54,61.9 L43.5,67.5 L45.6,55.8 L37,47.5 L48.8,45.8 Z"
+        android:fillColor="#FCE1BD"
+        android:fillAlpha="0.22"
+        android:strokeColor="#FCE1BD"
+        android:strokeWidth="2.8"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+
+    <!-- Gentle Whisper Ribbon Tail -->
+    <path
+        android:pathData="M55,58 C57,66 64,68 72,62 C76,59 79,57 82,58"
+        android:strokeColor="#F7CFA0"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+</vector>
