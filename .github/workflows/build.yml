@@ -20,7 +20,10 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Show resolved settings
-        run: head -30 settings.gradle.kts && ls -la settings.gradle*
+        run: |
+          pwd
+          ls -la
+          find . -maxdepth 3 -name "settings*" -print | od -c | head -20
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
       - name: Upload APK
