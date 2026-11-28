@@ -19,6 +19,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
+      - name: Show resolved settings
+        run: head -30 settings.gradle.kts && ls -la settings.gradle*
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
       - name: Upload APK
