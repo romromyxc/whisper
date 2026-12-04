@@ -14,7 +14,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,9 +39,41 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,15 +93,28 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.whisper.app.ui.theme.*
+import com.whisper.app.ui.theme.BorderSand
+import com.whisper.app.ui.theme.CreamBackground
+import com.whisper.app.ui.theme.GoldStarAccent
+import com.whisper.app.ui.theme.InkDark
+import com.whisper.app.ui.theme.InkMuted
+import com.whisper.app.ui.theme.MidnightStarBg
+import com.whisper.app.ui.theme.PeachCard
+import com.whisper.app.ui.theme.SandSurface
+import com.whisper.app.ui.theme.TerracottaPrimary
+import com.whisper.app.ui.theme.TrustGreen
+import com.whisper.app.ui.theme.WarmWhite
+import com.whisper.app.ui.theme.WhatsAppGreen
+import com.whisper.app.ui.theme.WhisperTheme
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import kotlin.math.cos
 import kotlin.math.sin
 
-// Dedicated Whisper Admin WhatsApp Number
 private const val ADMIN_WHATSAPP_NUMBER = "919910276740"
 
 enum class AppScreen {
@@ -108,10 +165,8 @@ fun WhisperApp() {
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showAddDetailDialog by remember { mutableStateOf(false) }
 
-    // Saved wishes persisted locally
     var savedWishes by remember { mutableStateOf(WishStorage.loadWishes(context)) }
 
-    // Wizard Form State
     var selectedCategory by remember { mutableStateOf("Find a Job") }
     var fullName by remember { mutableStateOf("") }
     var whatsappNumber by remember { mutableStateOf("") }
@@ -141,7 +196,7 @@ fun WhisperApp() {
                 if (wizardStep > 1) wizardStep-- else currentScreen = AppScreen.HOME
             }
             AppScreen.CONFIRMATION, AppScreen.MY_WISHES -> currentScreen = AppScreen.HOME
-            AppScreen.HOME -> {}
+            AppScreen.HOME -> Unit
         }
     }
 
@@ -221,7 +276,10 @@ fun WhisperApp() {
                         experience = experience.trim(),
                         expectations = expectations.trim(),
                         customDetails = customDetails,
-                        createdAt = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
+                        createdAt = SimpleDateFormat(
+                            "dd MMM yyyy, hh:mm a",
+                            Locale.getDefault()
+                        ).format(Date())
                     )
                     savedWishes = listOf(newWish) + savedWishes
                     WishStorage.saveWishes(context, savedWishes)
@@ -267,9 +325,6 @@ fun WhisperApp() {
     }
 }
 
-// ============================================================================
-// SCREEN 1: HOME SCREEN
-// ============================================================================
 @Composable
 fun HomeScreen(
     wishCount: Int,
@@ -279,7 +334,6 @@ fun HomeScreen(
     onTryExample: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Warm Sunset Hills Footer Illustration
         SunsetHillsFooter(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -294,7 +348,6 @@ fun HomeScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top Brand Bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -365,10 +418,7 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(34.dp))
-
-            // Hero Star Icon
             WhisperStarBadge(size = 96.dp, cornerRadius = 26.dp)
-
             Spacer(modifier = Modifier.height(22.dp))
 
             Text(
@@ -389,7 +439,6 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Primary CTA
             Button(
                 onClick = onCreateWish,
                 modifier = Modifier
@@ -413,7 +462,6 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(22.dp))
 
-            // Inspiration Quote Card
             Surface(
                 onClick = onTryExample,
                 modifier = Modifier.fillMaxWidth(),
@@ -483,9 +531,6 @@ fun HomeScreen(
     }
 }
 
-// ============================================================================
-// SCREENS 2–4: 3-STEP WIZARD
-// ============================================================================
 @Composable
 fun WizardScreen(
     step: Int,
@@ -518,7 +563,6 @@ fun WizardScreen(
             .fillMaxSize()
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        // Top Navigation Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -541,7 +585,6 @@ fun WizardScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 3-Step Progress Indicator
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -571,7 +614,6 @@ fun WizardScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Step Body
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -592,7 +634,7 @@ fun WizardScreen(
                     preference = preference,
                     onPreferenceChange = onPreferenceChange
                 )
-                3 -> StepThreeDetailsAndSubmitContent(
+                else -> StepThreeDetailsAndSubmitContent(
                     qualification = qualification,
                     onQualificationChange = onQualificationChange,
                     experience = experience,
@@ -609,7 +651,6 @@ fun WizardScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Sticky Bottom Button
         if (step < 3) {
             Button(
                 onClick = onNext,
@@ -928,7 +969,6 @@ private fun StepThreeDetailsAndSubmitContent(
             minLines = 2
         )
 
-        // Custom Details added by user
         if (customDetails.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
             customDetails.forEachIndexed { index, detail ->
@@ -975,7 +1015,6 @@ private fun StepThreeDetailsAndSubmitContent(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Add Custom Detail Trigger
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1008,7 +1047,6 @@ private fun StepThreeDetailsAndSubmitContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Learn more about privacy pill
         Surface(
             onClick = onOpenPrivacy,
             modifier = Modifier.fillMaxWidth(),
@@ -1041,9 +1079,6 @@ private fun StepThreeDetailsAndSubmitContent(
     }
 }
 
-// ============================================================================
-// SCREEN 5: CONFIRMATION SCREEN
-// ============================================================================
 @Composable
 fun ConfirmationScreen(
     onViewMyWishes: () -> Unit,
@@ -1145,9 +1180,6 @@ fun ConfirmationScreen(
     }
 }
 
-// ============================================================================
-// SCREEN 6: MY WISHES LIST
-// ============================================================================
 @Composable
 fun MyWishesScreen(
     wishes: List<SavedWish>,
@@ -1272,9 +1304,6 @@ fun MyWishesScreen(
     }
 }
 
-// ============================================================================
-// PRIVACY MODAL & CUSTOM DETAIL DIALOG
-// ============================================================================
 @Composable
 fun PrivacyMattersDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
@@ -1440,9 +1469,6 @@ fun AddCustomDetailDialog(
     }
 }
 
-// ============================================================================
-// REUSABLE COMPONENTS & CUSTOM GRAPHICS
-// ============================================================================
 @Composable
 fun WarmTextField(
     value: String,
@@ -1551,9 +1577,16 @@ fun WhisperStarBadge(size: Dp, cornerRadius: Dp) {
                 color = GoldStarAccent,
                 style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
             )
-            // Subtle sparkle dots
-            drawCircle(GoldStarAccent, radius = 1.6.dp.toPx(), center = Offset(cx - outerR * 0.85f, cy - outerR * 0.65f))
-            drawCircle(GoldStarAccent, radius = 1.6.dp.toPx(), center = Offset(cx + outerR * 0.85f, cy + outerR * 0.65f))
+            drawCircle(
+                color = GoldStarAccent,
+                radius = 1.6.dp.toPx(),
+                center = Offset(cx - outerR * 0.85f, cy - outerR * 0.65f)
+            )
+            drawCircle(
+                color = GoldStarAccent,
+                radius = 1.6.dp.toPx(),
+                center = Offset(cx + outerR * 0.85f, cy + outerR * 0.65f)
+            )
         }
     }
 }
@@ -1573,28 +1606,25 @@ fun SunsetHillsFooter(modifier: Modifier = Modifier) {
         val backHill = Path().apply {
             moveTo(0f, h)
             lineTo(0f, h * 0.58f)
-            quadraticTo(w * 0.30f, h * 0.32f, w * 0.62f, h * 0.56f)
-            quadraticTo(w * 0.84f, h * 0.70f, w, h * 0.46f)
+            cubicTo(w * 0.22f, h * 0.34f, w * 0.42f, h * 0.36f, w * 0.62f, h * 0.56f)
+            cubicTo(w * 0.78f, h * 0.68f, w * 0.90f, h * 0.52f, w, h * 0.46f)
             lineTo(w, h)
             close()
         }
-        drawPath(backHill, color = Color(0xFFD8A889).copy(alpha = 0.55f))
+        drawPath(path = backHill, color = Color(0xFFD8A889).copy(alpha = 0.55f))
 
         val frontHill = Path().apply {
             moveTo(0f, h)
             lineTo(0f, h * 0.75f)
-            quadraticTo(w * 0.42f, h * 0.90f, w * 0.78f, h * 0.66f)
-            quadraticTo(w * 0.92f, h * 0.58f, w, h * 0.70f)
+            cubicTo(w * 0.25f, h * 0.88f, w * 0.56f, h * 0.82f, w * 0.78f, h * 0.66f)
+            cubicTo(w * 0.88f, h * 0.58f, w * 0.95f, h * 0.64f, w, h * 0.70f)
             lineTo(w, h)
             close()
         }
-        drawPath(frontHill, color = Color(0xFF8C5B46).copy(alpha = 0.65f))
+        drawPath(path = frontHill, color = Color(0xFF8C5B46).copy(alpha = 0.65f))
     }
 }
 
-// ============================================================================
-// DIRECT WHATSAPP SUBMISSION & LOCAL STORAGE
-// ============================================================================
 private fun launchWhatsAppSubmission(context: Context, wish: SavedWish) {
     val sb = StringBuilder().apply {
         appendLine("✨ *NEW WHISPER WISH*")
