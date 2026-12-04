@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +18,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -126,6 +129,80 @@ data class WishCategory(
     val icon: ImageVector
 )
 
+data class JobFieldGroup(
+    val fieldName: String,
+    val subRoles: List<String>
+)
+
+private val PERMANENT_JOB_FIELDS = listOf(
+    JobFieldGroup(
+        fieldName = "Housekeeping",
+        subRoles = listOf(
+            "Room Attendant",
+            "Public Area Cleaner",
+            "Housekeeping Supervisor",
+            "Laundry & Linen Staff",
+            "Deep Cleaning Specialist",
+            "Pantry / Office Boy",
+            "Other"
+        )
+    ),
+    JobFieldGroup(
+        fieldName = "Technician",
+        subRoles = listOf(
+            "Electrician",
+            "Plumber",
+            "AC / Refrigeration Tech",
+            "Carpenter",
+            "Painter",
+            "Kitchen Equipment Tech",
+            "CCTV / Network Tech",
+            "General Maintenance",
+            "Other"
+        )
+    ),
+    JobFieldGroup(
+        fieldName = "Hospitality",
+        subRoles = listOf(
+            "Fast Food Chef",
+            "Commis Chef",
+            "Kitchen Helper / Prep",
+            "Tandoor / Indian Cook",
+            "Continental / Chinese Cook",
+            "Waiter / Steward",
+            "Front Desk / Receptionist",
+            "Hotel / Restaurant Manager",
+            "Delivery Rider",
+            "Other"
+        )
+    ),
+    JobFieldGroup(
+        fieldName = "Wellness & Beauty",
+        subRoles = listOf(
+            "Ayurvedic Massage",
+            "Spa Therapist",
+            "Manager",
+            "Spa Housekeeping",
+            "Hairdresser",
+            "Mehndi Artist",
+            "Nail Polish",
+            "Pedicure & Manicure",
+            "Beautician / Makeup",
+            "Other"
+        )
+    ),
+    JobFieldGroup(
+        fieldName = "Other Field",
+        subRoles = listOf(
+            "Counter Sales / Retail",
+            "Security Guard",
+            "Driver",
+            "Billing / Office Admin",
+            "Other"
+        )
+    )
+)
+
 data class CustomDetail(
     val label: String,
     val value: String
@@ -134,21 +211,120 @@ data class CustomDetail(
 data class SavedWish(
     val id: String,
     val category: String,
+    val jobField: String,
+    val jobSubRole: String,
     val fullName: String,
     val whatsapp: String,
     val cityArea: String,
     val preference: String,
-    val qualification: String,
-    val experience: String,
-    val expectations: String,
+    val field1Value: String,
+    val field2Value: String,
+    val field3Value: String,
     val customDetails: List<CustomDetail>,
     val createdAt: String
 )
 
+private data class StepThreeConfig(
+    val title: String,
+    val subtitle: String,
+    val field1Label: String,
+    val field1Hint: String,
+    val field2Label: String,
+    val field2Hint: String,
+    val field3Label: String,
+    val field3Hint: String,
+    val customHint: String
+)
+
+private fun configForCategory(category: String): StepThreeConfig = when (category) {
+    "Find a Job" -> StepThreeConfig(
+        title = "Job Details & Expectations",
+        subtitle = "Select your field & sub-role, then share your skills and salary expectations.",
+        field1Label = "Additional Skills / Certifications",
+        field1Hint = "e.g. Commercial kitchen prep, facial/spa therapy, wiring, billing...",
+        field2Label = "Work Experience (Optional)",
+        field2Hint = "e.g. 3 years experience / Fresher",
+        field3Label = "Expected Salary & Shift",
+        field3Hint = "e.g. ₹15k–₹20k/month, Day shift, Accommodation needed...",
+        customHint = "(Notice Period, Languages, Age, etc.)"
+    )
+    "Hire Staff" -> StepThreeConfig(
+        title = "Staff Requirement Details",
+        subtitle = "Pick the field & role you're hiring for and share salary & shift details.",
+        field1Label = "Openings & Role Duties",
+        field1Hint = "e.g. 2 Staff needed, full-time shift, customer handling...",
+        field2Label = "Required Experience (Optional)",
+        field2Hint = "e.g. Minimum 1 year experience or fresher welcome",
+        field3Label = "Offered Salary, Timings & Perks",
+        field3Hint = "e.g. ₹14k–₹18k + food/stay, 10 AM–8 PM...",
+        customHint = "(Joining Date, Weekly Off, Incentive, etc.)"
+    )
+    "Business Partner" -> StepThreeConfig(
+        title = "Partnership & Field Details",
+        subtitle = "Describe your field, what you bring, and what kind of partner you want.",
+        field1Label = "Your Field / Business or Idea",
+        field1Hint = "e.g. Cloud kitchen, wellness spa, housekeeping agency, retail...",
+        field2Label = "What You Bring (Skills, Operations, Capital)",
+        field2Hint = "e.g. Kitchen R&D, staff management, existing setup, initial funds...",
+        field3Label = "Partner Requirements & Roles",
+        field3Hint = "e.g. Seeking active partner for investment, sales, or operations...",
+        customHint = "(Investment Range, Profit Split, City, etc.)"
+    )
+    "Life Partner" -> StepThreeConfig(
+        title = "About You & Partner Preferences",
+        subtitle = "Share a clear, respectful picture of yourself and what matters to you.",
+        field1Label = "About You (Profession, Background & Lifestyle)",
+        field1Hint = "e.g. Working professional, simple lifestyle, family-oriented...",
+        field2Label = "Values & Family Background (Optional)",
+        field2Hint = "e.g. Nuclear/joint family, community/tradition notes...",
+        field3Label = "What You're Looking For in a Partner",
+        field3Hint = "e.g. Age range, profession/mindset, city preference...",
+        customHint = "(Height, Mother Tongue, Diet, Relocation, etc.)"
+    )
+    "Friendship" -> StepThreeConfig(
+        title = "Friendship & Interests",
+        subtitle = "Share what you enjoy and the kind of friend you'd love to meet.",
+        field1Label = "Your Interests & Hobbies",
+        field1Hint = "e.g. Music, movies, travel, food, gaming, books...",
+        field2Label = "A Little About You (Optional)",
+        field2Hint = "e.g. Introvert/extrovert, creative, easygoing...",
+        field3Label = "Kind of Friend You're Looking For",
+        field3Hint = "e.g. Genuine, supportive, similar interests...",
+        customHint = "(Languages, Hangout Spot, Age Group, etc.)"
+    )
+    "Someone to Talk To" -> StepThreeConfig(
+        title = "What You Want to Talk About",
+        subtitle = "No pressure—share as much or as little as feels comfortable.",
+        field1Label = "Topic or What's on Your Mind",
+        field1Hint = "e.g. Career decision, life stress, need a patient listener...",
+        field2Label = "Preferred Style of Conversation (Optional)",
+        field2Hint = "e.g. Calm listener, practical advice, friendly chat...",
+        field3Label = "Preferred Timing & Mode",
+        field3Hint = "e.g. Evenings, WhatsApp text or call...",
+        customHint = "(Language, Timezone/Hours, Boundaries, etc.)"
+    )
+    else -> StepThreeConfig(
+        title = "Your Wish Details",
+        subtitle = "Explain your wish clearly so we can understand what you need.",
+        field1Label = "What Is Your Wish About?",
+        field1Hint = "Describe the topic, goal, or situation clearly...",
+        field2Label = "Background / Context (Optional)",
+        field2Hint = "Any relevant context that helps explain your wish...",
+        field3Label = "What Outcome or Help Are You Hoping For?",
+        field3Hint = "Tell us what a good match or solution looks like...",
+        customHint = "(Budget, Timeline, Language, etc.)"
+    )
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
         setContent {
             WhisperTheme {
                 WhisperApp()
@@ -168,25 +344,29 @@ fun WhisperApp() {
     var savedWishes by remember { mutableStateOf(WishStorage.loadWishes(context)) }
 
     var selectedCategory by remember { mutableStateOf("Find a Job") }
+    var selectedJobField by remember { mutableStateOf(PERMANENT_JOB_FIELDS.first().fieldName) }
+    var selectedJobSubRole by remember { mutableStateOf(PERMANENT_JOB_FIELDS.first().subRoles.first()) }
     var fullName by remember { mutableStateOf("") }
     var whatsappNumber by remember { mutableStateOf("") }
     var cityArea by remember { mutableStateOf("") }
     var preference by remember { mutableStateOf("Local") }
-    var qualification by remember { mutableStateOf("") }
-    var experience by remember { mutableStateOf("") }
-    var expectations by remember { mutableStateOf("") }
+    var field1Value by remember { mutableStateOf("") }
+    var field2Value by remember { mutableStateOf("") }
+    var field3Value by remember { mutableStateOf("") }
     var customDetails by remember { mutableStateOf<List<CustomDetail>>(emptyList()) }
 
     fun resetForm() {
         wizardStep = 1
         selectedCategory = "Find a Job"
+        selectedJobField = PERMANENT_JOB_FIELDS.first().fieldName
+        selectedJobSubRole = PERMANENT_JOB_FIELDS.first().subRoles.first()
         fullName = ""
         whatsappNumber = ""
         cityArea = ""
         preference = "Local"
-        qualification = ""
-        experience = ""
-        expectations = ""
+        field1Value = ""
+        field2Value = ""
+        field3Value = ""
         customDetails = emptyList()
     }
 
@@ -218,7 +398,8 @@ fun WhisperApp() {
                 onTryExample = {
                     resetForm()
                     selectedCategory = "Business Partner"
-                    expectations = "Looking for a business partner who shares my passion for food."
+                    field1Value = "Food & Hospitality venture"
+                    field3Value = "Looking for a business partner who shares my passion for food."
                     wizardStep = 2
                     currentScreen = AppScreen.WIZARD
                 }
@@ -228,6 +409,14 @@ fun WhisperApp() {
                 step = wizardStep,
                 selectedCategory = selectedCategory,
                 onSelectCategory = { selectedCategory = it },
+                selectedJobField = selectedJobField,
+                onSelectJobField = { newField ->
+                    selectedJobField = newField
+                    val group = PERMANENT_JOB_FIELDS.find { it.fieldName == newField }
+                    selectedJobSubRole = group?.subRoles?.firstOrNull().orEmpty()
+                },
+                selectedJobSubRole = selectedJobSubRole,
+                onSelectJobSubRole = { selectedJobSubRole = it },
                 fullName = fullName,
                 onFullNameChange = { fullName = it },
                 whatsappNumber = whatsappNumber,
@@ -236,12 +425,12 @@ fun WhisperApp() {
                 onCityAreaChange = { cityArea = it },
                 preference = preference,
                 onPreferenceChange = { preference = it },
-                qualification = qualification,
-                onQualificationChange = { qualification = it },
-                experience = experience,
-                onExperienceChange = { experience = it },
-                expectations = expectations,
-                onExpectationsChange = { expectations = it },
+                field1Value = field1Value,
+                onField1Change = { field1Value = it },
+                field2Value = field2Value,
+                onField2Change = { field2Value = it },
+                field3Value = field3Value,
+                onField3Change = { field3Value = it },
                 customDetails = customDetails,
                 onRemoveCustomDetail = { idx ->
                     customDetails = customDetails.filterIndexed { index, _ -> index != idx }
@@ -265,16 +454,19 @@ fun WhisperApp() {
                     if (wizardStep < 3) wizardStep++
                 },
                 onSubmitWhatsApp = {
+                    val hasJobRole = selectedCategory == "Find a Job" || selectedCategory == "Hire Staff"
                     val newWish = SavedWish(
                         id = UUID.randomUUID().toString(),
                         category = selectedCategory,
+                        jobField = if (hasJobRole) selectedJobField else "",
+                        jobSubRole = if (hasJobRole) selectedJobSubRole else "",
                         fullName = fullName.trim(),
                         whatsapp = whatsappNumber.trim(),
                         cityArea = cityArea.trim(),
                         preference = preference,
-                        qualification = qualification.trim(),
-                        experience = experience.trim(),
-                        expectations = expectations.trim(),
+                        field1Value = field1Value.trim(),
+                        field2Value = field2Value.trim(),
+                        field3Value = field3Value.trim(),
                         customDetails = customDetails,
                         createdAt = SimpleDateFormat(
                             "dd MMM yyyy, hh:mm a",
@@ -536,6 +728,10 @@ fun WizardScreen(
     step: Int,
     selectedCategory: String,
     onSelectCategory: (String) -> Unit,
+    selectedJobField: String,
+    onSelectJobField: (String) -> Unit,
+    selectedJobSubRole: String,
+    onSelectJobSubRole: (String) -> Unit,
     fullName: String,
     onFullNameChange: (String) -> Unit,
     whatsappNumber: String,
@@ -544,12 +740,12 @@ fun WizardScreen(
     onCityAreaChange: (String) -> Unit,
     preference: String,
     onPreferenceChange: (String) -> Unit,
-    qualification: String,
-    onQualificationChange: (String) -> Unit,
-    experience: String,
-    onExperienceChange: (String) -> Unit,
-    expectations: String,
-    onExpectationsChange: (String) -> Unit,
+    field1Value: String,
+    onField1Change: (String) -> Unit,
+    field2Value: String,
+    onField2Change: (String) -> Unit,
+    field3Value: String,
+    onField3Change: (String) -> Unit,
     customDetails: List<CustomDetail>,
     onRemoveCustomDetail: (Int) -> Unit,
     onOpenAddCustomDetail: () -> Unit,
@@ -635,12 +831,17 @@ fun WizardScreen(
                     onPreferenceChange = onPreferenceChange
                 )
                 else -> StepThreeDetailsAndSubmitContent(
-                    qualification = qualification,
-                    onQualificationChange = onQualificationChange,
-                    experience = experience,
-                    onExperienceChange = onExperienceChange,
-                    expectations = expectations,
-                    onExpectationsChange = onExpectationsChange,
+                    selectedCategory = selectedCategory,
+                    selectedJobField = selectedJobField,
+                    onSelectJobField = onSelectJobField,
+                    selectedJobSubRole = selectedJobSubRole,
+                    onSelectJobSubRole = onSelectJobSubRole,
+                    field1Value = field1Value,
+                    onField1Change = onField1Change,
+                    field2Value = field2Value,
+                    onField2Change = onField2Change,
+                    field3Value = field3Value,
+                    onField3Change = onField3Change,
                     customDetails = customDetails,
                     onRemoveCustomDetail = onRemoveCustomDetail,
                     onOpenAddCustomDetail = onOpenAddCustomDetail,
@@ -915,57 +1116,163 @@ private fun StepTwoContactContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepThreeDetailsAndSubmitContent(
-    qualification: String,
-    onQualificationChange: (String) -> Unit,
-    experience: String,
-    onExperienceChange: (String) -> Unit,
-    expectations: String,
-    onExpectationsChange: (String) -> Unit,
+    selectedCategory: String,
+    selectedJobField: String,
+    onSelectJobField: (String) -> Unit,
+    selectedJobSubRole: String,
+    onSelectJobSubRole: (String) -> Unit,
+    field1Value: String,
+    onField1Change: (String) -> Unit,
+    field2Value: String,
+    onField2Change: (String) -> Unit,
+    field3Value: String,
+    onField3Change: (String) -> Unit,
     customDetails: List<CustomDetail>,
     onRemoveCustomDetail: (Int) -> Unit,
     onOpenAddCustomDetail: () -> Unit,
     onOpenPrivacy: () -> Unit
 ) {
+    val config = remember(selectedCategory) { configForCategory(selectedCategory) }
+    val showPermanentFieldPicker = selectedCategory == "Find a Job" || selectedCategory == "Hire Staff"
+    val activeFieldGroup = remember(selectedJobField) {
+        PERMANENT_JOB_FIELDS.find { it.fieldName == selectedJobField } ?: PERMANENT_JOB_FIELDS.first()
+    }
+
     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
         Text(
-            text = "Background & Expectations",
+            text = config.title,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = InkDark
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Tell us more about yourself and what you expect.",
+            text = config.subtitle,
             fontSize = 13.sp,
             color = InkMuted
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Permanent Field & Sub-Role Picker for Find a Job & Hire Staff
+        if (showPermanentFieldPicker) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = PeachCard,
+                border = BorderStroke(1.dp, BorderSand)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "1. Select Field *",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InkDark
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PERMANENT_JOB_FIELDS.forEach { group ->
+                            val isFieldSelected = group.fieldName == selectedJobField
+                            Surface(
+                                onClick = { onSelectJobField(group.fieldName) },
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isFieldSelected) TerracottaPrimary else WarmWhite,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isFieldSelected) TerracottaPrimary else BorderSand
+                                )
+                            ) {
+                                Text(
+                                    text = group.fieldName,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (isFieldSelected) WarmWhite else InkDark
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Text(
+                        text = "2. Select Sub-Role (${activeFieldGroup.fieldName}) *",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InkDark
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        activeFieldGroup.subRoles.forEach { role ->
+                            val isRoleSelected = role == selectedJobSubRole
+                            Surface(
+                                onClick = { onSelectJobSubRole(role) },
+                                shape = RoundedCornerShape(20.dp),
+                                color = if (isRoleSelected) MidnightStarBg else WarmWhite,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isRoleSelected) MidnightStarBg else BorderSand
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (isRoleSelected) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = null,
+                                            tint = GoldStarAccent,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                    }
+                                    Text(
+                                        text = role,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (isRoleSelected) WarmWhite else InkDark
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         DetailSectionCard(
-            title = "Qualification / Skills / Business Info",
-            value = qualification,
-            onValueChange = onQualificationChange,
-            placeholder = "e.g. Graduate, 5 years experience, Skills: Marketing, Sales...",
+            title = config.field1Label,
+            value = field1Value,
+            onValueChange = onField1Change,
+            placeholder = config.field1Hint,
             minLines = 2
         )
         Spacer(modifier = Modifier.height(12.dp))
 
         DetailSectionCard(
-            title = "Experience (Optional)",
-            value = experience,
-            onValueChange = onExperienceChange,
-            placeholder = "e.g. 5 Years Housekeeping / Fresher",
+            title = config.field2Label,
+            value = field2Value,
+            onValueChange = onField2Change,
+            placeholder = config.field2Hint,
             minLines = 1
         )
         Spacer(modifier = Modifier.height(12.dp))
 
         DetailSectionCard(
-            title = "Expectations",
-            value = expectations,
-            onValueChange = onExpectationsChange,
-            placeholder = "e.g. Salary: 16k-20k, Timings, Partner / Staff criteria...",
+            title = config.field3Label,
+            value = field3Value,
+            onValueChange = onField3Change,
+            placeholder = config.field3Hint,
             minLines = 2
         )
 
@@ -1038,7 +1345,7 @@ private fun StepThreeDetailsAndSubmitContent(
                     color = InkDark
                 )
                 Text(
-                    text = "(Height, Languages, Budget, etc.)",
+                    text = config.customHint,
                     fontSize = 11.sp,
                     color = InkMuted
                 )
@@ -1237,12 +1544,17 @@ fun MyWishesScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val badgeText = if (wish.jobSubRole.isNotBlank()) {
+                                    "${wish.category} • ${wish.jobSubRole}"
+                                } else {
+                                    wish.category
+                                }
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
                                     color = PeachCard
                                 ) {
                                     Text(
-                                        text = wish.category,
+                                        text = badgeText,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
@@ -1262,6 +1574,14 @@ fun MyWishesScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = InkDark
                             )
+                            if (wish.jobField.isNotBlank()) {
+                                Text(
+                                    text = "Field: ${wish.jobField}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = TerracottaPrimary
+                                )
+                            }
                             if (wish.cityArea.isNotBlank()) {
                                 Text(
                                     text = wish.cityArea,
@@ -1269,10 +1589,10 @@ fun MyWishesScreen(
                                     color = InkMuted
                                 )
                             }
-                            if (wish.expectations.isNotBlank()) {
+                            if (wish.field3Value.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = wish.expectations,
+                                    text = wish.field3Value,
                                     fontSize = 13.sp,
                                     color = InkDark,
                                     maxLines = 3
@@ -1626,17 +1946,20 @@ fun SunsetHillsFooter(modifier: Modifier = Modifier) {
 }
 
 private fun launchWhatsAppSubmission(context: Context, wish: SavedWish) {
+    val cfg = configForCategory(wish.category)
     val sb = StringBuilder().apply {
         appendLine("✨ *NEW WHISPER WISH*")
         appendLine("━━━━━━━━━━━━━━")
         appendLine("*Category:* ${wish.category}")
+        if (wish.jobField.isNotBlank()) appendLine("*Field:* ${wish.jobField}")
+        if (wish.jobSubRole.isNotBlank()) appendLine("*Sub-Role:* ${wish.jobSubRole}")
         appendLine("*Name:* ${wish.fullName}")
         appendLine("*WhatsApp:* ${wish.whatsapp}")
         if (wish.cityArea.isNotBlank()) appendLine("*City / Area:* ${wish.cityArea}")
         appendLine("*Preference:* ${wish.preference}")
-        if (wish.qualification.isNotBlank()) appendLine("*Qualification / Info:* ${wish.qualification}")
-        if (wish.experience.isNotBlank()) appendLine("*Experience:* ${wish.experience}")
-        if (wish.expectations.isNotBlank()) appendLine("*Expectations:* ${wish.expectations}")
+        if (wish.field1Value.isNotBlank()) appendLine("*${cfg.field1Label}:* ${wish.field1Value}")
+        if (wish.field2Value.isNotBlank()) appendLine("*${cfg.field2Label}:* ${wish.field2Value}")
+        if (wish.field3Value.isNotBlank()) appendLine("*${cfg.field3Label}:* ${wish.field3Value}")
         wish.customDetails.forEach {
             appendLine("*${it.label}:* ${it.value}")
         }
@@ -1663,13 +1986,15 @@ private object WishStorage {
             val obj = JSONObject().apply {
                 put("id", w.id)
                 put("category", w.category)
+                put("jobField", w.jobField)
+                put("jobSubRole", w.jobSubRole)
                 put("fullName", w.fullName)
                 put("whatsapp", w.whatsapp)
                 put("cityArea", w.cityArea)
                 put("preference", w.preference)
-                put("qualification", w.qualification)
-                put("experience", w.experience)
-                put("expectations", w.expectations)
+                put("field1Value", w.field1Value)
+                put("field2Value", w.field2Value)
+                put("field3Value", w.field3Value)
                 put("createdAt", w.createdAt)
                 val detailsArr = JSONArray()
                 w.customDetails.forEach { d ->
@@ -1703,13 +2028,15 @@ private object WishStorage {
                 SavedWish(
                     id = obj.optString("id"),
                     category = obj.optString("category"),
+                    jobField = obj.optString("jobField"),
+                    jobSubRole = obj.optString("jobSubRole"),
                     fullName = obj.optString("fullName"),
                     whatsapp = obj.optString("whatsapp"),
                     cityArea = obj.optString("cityArea"),
                     preference = obj.optString("preference", "Local"),
-                    qualification = obj.optString("qualification"),
-                    experience = obj.optString("experience"),
-                    expectations = obj.optString("expectations"),
+                    field1Value = obj.optString("field1Value", obj.optString("qualification")),
+                    field2Value = obj.optString("field2Value", obj.optString("experience")),
+                    field3Value = obj.optString("field3Value", obj.optString("expectations")),
                     customDetails = details,
                     createdAt = obj.optString("createdAt")
                 )
